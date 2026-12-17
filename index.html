@@ -501,7 +501,7 @@ body.miami #synth .floor::before{background:#2de2e6;box-shadow:0 0 18px 4px rgba
 .tvScreen{position:relative;flex:1;aspect-ratio:4/3;border-radius:16%/14%;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#16324a,#06121c 70%,#02070b);
   box-shadow:inset 0 0 0 6px #050505,inset 0 0 40px 10px #000;border:3px solid #2a2a2a}
 .tvFeed{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;
-  filter:contrast(1.15) saturate(1.3) drop-shadow(3px 0 0 rgba(255,0,90,.55)) drop-shadow(-3px 0 0 rgba(0,240,255,.5));animation:tvJit 7s steps(1) infinite}
+  animation:tvJit 7s steps(1) infinite}
 .tv .santaBig{width:70%;animation:none;filter:none;margin-bottom:-2%}
 .tv .santaBig.talk{animation:wobble .25s ease-in-out infinite}
 @keyframes tvJit{0%,96%,100%{transform:none}96.5%{transform:translateX(5px) skewX(-4deg)}97.5%{transform:translateX(-7px)}98.5%{transform:translateY(-3px)}}
@@ -1600,9 +1600,12 @@ function introLines(){
 function startIntro(){S.il=0;show('intro');tvOn();sayLine()}
 // ---- TV-effekter ----
 function tvNoiseLoop(){const c=$('tvNoise'); if(!c)return; const x=c.getContext('2d'), im=x.createImageData(c.width,c.height), d=im.data;
-  (function fr(){ if(!$('intro').classList.contains('active')){S.tvRaf=null;return}
+  let last=0;
+  (function fr(t){ if(!$('intro').classList.contains('active')){S.tvRaf=null;return}
+    if(t-last>=66){last=t;
     for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
-    x.putImageData(im,0,0); S.tvRaf=requestAnimationFrame(fr);})();}
+    x.putImageData(im,0,0);}
+    S.tvRaf=requestAnimationFrame(fr);})(0);}
 function tvGlitch(big){const f=$('tvFeed'),tv=$('tv'); if(!f)return;
   f.classList.remove('glitch'); void f.offsetWidth; f.classList.add('glitch');
   if(big){tv.classList.add('static'); setTimeout(()=>tv.classList.remove('static'),180+Math.random()*200);}
@@ -2454,6 +2457,9 @@ function unlockAudio(){
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,true));
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&typeof AC!=="undefined"&&AC&&AC.state!=="running") AC.resume(); });
 
+
+// forhåndsafkod billeder, så skift til julemanden ikke hakker
+window.addEventListener('load',()=>{document.querySelectorAll('img').forEach(im=>{if(im.decode)im.decode().catch(()=>{})})});
 </script>
 </body>
 </html>
