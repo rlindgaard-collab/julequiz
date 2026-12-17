@@ -1823,7 +1823,7 @@ const VQ=[]; const VE={k:0,s:0,h:0};
 function visQ(type,t){ if(VQ.length<64) VQ.push({type,t}); }
 function visTick(){
   const syn=document.getElementById('synth'); let ac=null; try{ac=AC}catch(e){}
-  if(syn && ac){
+  if(syn && ac && !bgHidden()){
     const now=ac.currentTime;
     while(VQ.length && VQ[0].t<=now){ const e=VQ.shift(); if(MUSIC.on) VE[e.type]=1; }
     VE.k*=.86; VE.s*=.84; VE.h*=.93;
@@ -1857,15 +1857,11 @@ function drawGrid(ts){
   const sway=Math.sin(t*.33)*W*.012, cx=W/2+sway, zNear=.32, SP=.30, XS=.36;
   x.lineCap="round";
   // lodrette linjer mod forsvindingspunktet
-  for(let i=-40;i<=40;i++){
-    const xBottom=cx+i*XS*H/zNear*zNear*1.0*(1/1);
-    const xb=cx+i*XS*H;               // hvor linjen rammer bunden
-    if(Math.abs(xb-cx)>W*3.5) continue;
-    const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,`rgba(${col},0)`); g.addColorStop(.15,`rgba(${col},${.3+k*.2})`); g.addColorStop(1,`rgba(${col},.95)`);
-    x.beginPath(); x.moveTo(cx,0); x.lineTo(xb,H);
+  { const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,`rgba(${col},0)`); g.addColorStop(.15,`rgba(${col},${.3+k*.2})`); g.addColorStop(1,`rgba(${col},.95)`);
+    x.beginPath();
+    for(let i=-40;i<=40;i++){ const xb=cx+i*XS*H; if(Math.abs(xb-cx)>W*3.5) continue; x.moveTo(cx,0); x.lineTo(xb,H); }
     x.shadowColor=`rgba(${col},.9)`; x.shadowBlur=8+k*10; x.strokeStyle=g; x.lineWidth=2.2+k*1.5; x.stroke();
-    x.shadowBlur=0; x.strokeStyle=`rgba(${hot},${.35+k*.35})`; x.lineWidth=.8; x.stroke();
-  }
+    x.shadowBlur=0; x.strokeStyle=`rgba(${hot},${.35+k*.35})`; x.lineWidth=.8; x.stroke(); }
   // vandrette linjer, der kommer mod os (én pr. taktslag)
   const fr=GRID.phase%1;
   for(let j=-1;j<80;j++){
@@ -1882,7 +1878,8 @@ function drawGrid(ts){
   hz.addColorStop(0,miami?`rgba(30,140,170,${.85+sn*.15})`:`rgba(255,42,109,${.75+sn*.2})`); hz.addColorStop(.35,miami?'rgba(11,42,63,.55)':'rgba(70,8,70,.55)'); hz.addColorStop(1,'rgba(0,0,0,0)');
   x.shadowBlur=0; x.fillStyle=hz; x.fillRect(0,0,W,H*.32);
 }
-function gridLoop(ts){ try{ if(document.getElementById('synth').offsetParent!==null || true) drawGrid(ts); }catch(e){} requestAnimationFrame(gridLoop); }
+function bgHidden(){ const c=document.getElementById('crawl'); return !!(c&&c.classList.contains('active')) || document.hidden; }
+function gridLoop(ts){ try{ if(!bgHidden()) drawGrid(ts); else GRID.last=0; }catch(e){} requestAnimationFrame(gridLoop); }
 addEventListener('load',()=>requestAnimationFrame(gridLoop));
 function setTrack(i,announce){
   MUSIC.ti=(i+TRACKS.length)%TRACKS.length; MUSIC.spb=60/curTrack().bpm/4; MUSIC.step=0;
@@ -2438,6 +2435,7 @@ function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
 size();addEventListener('resize',size);
 for(let i=0;i<140;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+.6,s:Math.random()*.6+.25,d:Math.random()*Math.PI*2,gold:Math.random()<.18});
 (function snow(){
+  if(bgHidden()){requestAnimationFrame(snow);return}
   cx.clearRect(0,0,W,H);
   for(const f of flakes){
     f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.35;
