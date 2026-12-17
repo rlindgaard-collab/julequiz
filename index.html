@@ -357,6 +357,9 @@ h1.title{font-family:'Bungee',Impact,sans-serif;font-weight:400;font-size:clamp(
 .crawlText .ep,.crawlText .ttl{text-align:center;margin:0 0 .3em}
 .crawlText .ttl{font-size:1.5em;letter-spacing:.05em;margin-bottom:1em}
 #crawl.go .crawlText{animation:cText 85s 9s linear forwards}
+.crawlText,.crawlLogo,.crawlIntro{will-change:transform,opacity;backface-visibility:hidden;-webkit-font-smoothing:antialiased}
+.crawlWrap{contain:layout paint}
+#crawl:not(.go) .crawlText,#crawl:not(.go) .crawlLogo{will-change:auto}
 @keyframes cText{from{transform:rotateX(40deg) translateY(105%);opacity:1}to{transform:rotateX(40deg) translateY(calc(-100% - 20vh));opacity:1}}
 .crawlSkip{position:absolute;right:24px;bottom:24px;z-index:3;padding:.6em 1.2em}
 /* ny julemand */
